@@ -27,13 +27,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>" />
 
-  <!-- GSAP + ScrollTrigger (same CDN version) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-  <!-- Lenis smooth scroll -->
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.17/dist/lenis.min.js"></script>
-
   <style>
     /* Resolve DaisyUI 4.12 oklch theme vars into usable colors (hex fallback for non-oklch browsers) */
     :root {
@@ -44,48 +37,20 @@
       --wdg-soft:  color-mix(in srgb, var(--wdg-bc) 62%, transparent);
       --wdg-faint: color-mix(in srgb, var(--wdg-bc) 42%, transparent);
     }
-    /* ============ Lenis core css ============ */
-    html.lenis, html.lenis body { height: auto; }
-    .lenis.lenis-smooth { scroll-behavior: auto !important; }
-    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-    .lenis.lenis-stopped { overflow: hidden; }
-    .lenis.lenis-smooth iframe { pointer-events: none; }
-
     /* ============ Base ============ */
     html { scroll-behavior: auto; }
     body { overflow-x: hidden; }
 
-    /* Fixed background orbs + constellation canvas */
-    #bg-orph { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    #bg-orph .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .35; will-change: transform; }
-    .orb-a { width: 46vmax; height: 46vmax; background: radial-gradient(circle at 30% 30%, var(--wdg-p), transparent 70%); top: -12vmax; left: -10vmax; }
-    .orb-b { width: 34vmax; height: 34vmax; background: radial-gradient(circle at 30% 30%, var(--s), transparent 70%); top: 30%; right: -12vmax; }
-    .orb-c { width: 30vmax; height: 30vmax; background: radial-gradient(circle at 30% 30%, var(--a), transparent 70%); bottom: -8vmax; left: 30%; }
-    #lines-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .05; }
-    main { position: relative; z-index: 1; }
-
-    /* ============ Custom cursor ============ */
-    #cursor-dot, #cursor-ring {
-      position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
-      border-radius: 50%; will-change: transform; opacity: 0;
+    /* Static ambient color; no animated filters or full-screen canvas. */
+    body {
+      background-image: radial-gradient(ellipse 48vw 42rem at 8% 0,
+        color-mix(in srgb, var(--wdg-p) 14%, transparent), transparent);
+      background-repeat: no-repeat;
     }
-    #cursor-dot { width: 8px; height: 8px; background: var(--wdg-p); }
-    #cursor-ring {
-      width: 36px; height: 36px; border: 1.5px solid var(--wdg-p);
-      transition: width .25s ease, height .25s ease, border-radius .25s ease, background-color .25s ease;
-    }
-    #cursor-ring.is-hover {
-      width: 56px; height: 56px; border-radius: 14px;
-      background: color-mix(in srgb, var(--wdg-p) 12%, transparent);
-    }
-    @media (hover: none), (pointer: coarse) { #cursor-dot, #cursor-ring { display: none; } }
-
     /* ============ Navbar ============ */
     .site-navbar {
       position: sticky; top: 0; z-index: 50;
       background: var(--wdg-b1);
-      background: color-mix(in srgb, var(--wdg-b1) 78%, transparent);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid color-mix(in srgb, var(--wdg-bc) 45%, transparent);
     }
 
@@ -104,77 +69,35 @@
     }
     .avatar-wrap { position: relative; width: 148px; height: 148px; margin: 1.4rem auto 0; }
     .avatar-glow {
-      position: absolute; inset: -20%; border-radius: 50%; filter: blur(26px); opacity: .45;
+      position: absolute; inset: -20%; border-radius: 50%; opacity: .45;
       background: radial-gradient(circle, color-mix(in srgb, var(--wdg-p) 60%, transparent), transparent 70%);
-      animation: avatarPulse 4s ease-in-out infinite;
     }
-    @keyframes avatarPulse { 0%, 100% { opacity: .35; transform: scale(1); } 50% { opacity: .6; transform: scale(1.08); } }
     .avatar-img {
       position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
       border: 2px solid color-mix(in srgb, var(--wdg-p) 55%, transparent);
       box-shadow: 0 0 0 8px color-mix(in srgb, var(--wdg-p) 12%, transparent);
     }
     .avatar-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    /* Flip container: the big name occasionally card-flips to the nicknames
-       狗子 / Goz (see the flip scheduler in the GSAP block). Layers are
-       absolutely stacked faces of one card; at rest the nicknames sit
-       edge-on (rotateX 90deg = zero projected height, invisible). */
-    .hero-flip {
-      position: relative;
-      margin: 1.1rem 0 .4rem;
-      perspective: 1400px;
-    }
     .hero-name {
-      position: relative;
-      font-size: clamp(2.75rem, 9vw, 6.5rem); font-weight: 800; line-height: 1.05;
-      letter-spacing: -0.02em;
-      /* no-JS / reduced-motion fallback: gradient clips onto the plain text node */
-      background: linear-gradient(100deg, var(--wdg-bc), color-mix(in srgb, var(--wdg-p) 70%, var(--wdg-bc)) 55%, var(--wdg-p));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .hero-flip-layer {
-      position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: clamp(2.75rem, 9vw, 6.5rem); font-weight: 800; line-height: 1.05;
+      margin: 1.1rem 0 .4rem;
+      font-size: clamp(2rem, 9vw, 6.5rem); font-weight: 800; line-height: 1.05;
       letter-spacing: -0.02em;
       background: linear-gradient(100deg, var(--wdg-bc), color-mix(in srgb, var(--wdg-p) 70%, var(--wdg-bc)) 55%, var(--wdg-p));
       -webkit-background-clip: text; background-clip: text; color: transparent;
-      transform: rotateX(90deg); transform-origin: 50% 50%;
-      backface-visibility: hidden;
-      /* truly hidden at rest: some GPUs rasterize a plane parked at exactly
-         90deg as a 1px sliver (a stray mark across the name) — never rely on
-         geometry alone to hide these. The flip timeline toggles visibility. */
-      visibility: hidden;
-      pointer-events: none; will-change: transform;
     }
-    /* Each split letter carries its own gradient window — background-clip on
-       the h1 cannot paint into composited inline-block spans (will-change).
-       JS aligns the windows into one continuous gradient across the word;
-       without it each letter shows its own full gradient (still visible).
-       Letters are only composited while the split entrance runs (JS sets
-       will-change inline); afterwards they are plain static text — permanent
-       composited text layers are where mobile Safari leaves dirty-rect
-       smudges inside glyphs, so we never park them in that state. */
-    /* Once the letters are split, the h1-level fallback gradient is
-       redundant and would leave a second text-clip raster under every
-       letter — a source of stale-pixel ghosts when layers promote/
-       demote (Chrome/Windows ANGLE, mobile Safari). Strip it; the
-       no-JS / reduced-motion path (never split) keeps the fallback. */
-    .hero-name.is-split { background: none; }
-
-    .hero-name .ltr {
-      display: inline-block;
-      background: linear-gradient(100deg, var(--wdg-bc), color-mix(in srgb, var(--wdg-p) 70%, var(--wdg-bc)) 55%, var(--wdg-p));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      background-repeat: no-repeat;
+    .hero-tagline { font-size: 1.1rem; font-weight: 600; color: var(--wdg-p); }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-inner { animation: welcome .28s ease-out; }
     }
-    .hero-name .space { display: inline-block; width: .3em; }
-    .hero-tagline { min-height: 1.8em; display: flex; justify-content: center; }
+    @keyframes welcome { from { opacity: 0; transform: translateY(6px); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .contact-badge:hover, .skill-row .devicon:hover { transform: none; }
+    }
     .hero-bio { max-width: 42rem; margin: .8rem auto 0; color: var(--wdg-soft); font-size: .95rem; line-height: 1.7; }
     .hero-cta { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1.7rem; }
     .hero-cta .btn { transition: box-shadow .3s ease; }
     .hero-cta .btn:hover { box-shadow: 0 8px 30px color-mix(in srgb, var(--wdg-p) 35%, transparent); }
-    .magnetic { display: inline-block; will-change: transform; }
     .hero-scroll {
       position: absolute; bottom: 1.4rem; left: 50%; transform: translateX(-50%);
       display: flex; flex-direction: column; align-items: center; gap: .4rem;
@@ -184,35 +107,25 @@
     .hero-scroll .mouse::before {
       content: ''; position: absolute; top: 6px; left: 50%; width: 3px; height: 6px;
       margin-left: -1.5px; border-radius: 3px; background: var(--wdg-p);
-      animation: scrolldot 1.6s ease-in-out infinite;
     }
-    @keyframes scrolldot { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(10px); opacity: .3; } }
 
     /* ============ Sections ============ */
     .sec { max-width: 64rem; margin: 0 auto; padding: 3.5rem 1.25rem; }
     .sec-title { font-size: clamp(1.8rem, 5vw, 2.75rem); font-weight: 800; position: relative; }
-    .sec-title .mask { display: inline-block; overflow: hidden; vertical-align: bottom; }
-    .sec-title .inner { display: inline-block; will-change: transform; }
     .sec-title::after {
       content: ''; display: block; width: 4rem; height: 3px; margin-top: .55rem;
       border-radius: 3px; background: var(--wdg-p);
     }
     .sec-sub { font-size: 1.05rem; font-weight: 700; color: var(--wdg-bc); margin-top: 1.8rem; }
 
-    /* ============ Marquee ============ */
-    .marquee-wrap { padding: 1rem 0 2.2rem; overflow: hidden; position: relative; }
-    .marquee-wrap + .marquee-wrap { padding-top: .4rem; }
-    .marquee-wrap::before, .marquee-wrap::after {
-      content: ''; position: absolute; top: 0; bottom: 0; width: 6rem; z-index: 2; pointer-events: none;
-    }
-    .marquee-wrap::before { left: 0; background: linear-gradient(90deg, var(--b2), transparent); }
-    .marquee-wrap::after { right: 0; background: linear-gradient(270deg, var(--b2), transparent); }
-    .marquee-track { display: flex; align-items: center; gap: 2.5rem; width: max-content; will-change: transform; padding-left: 2.5rem; }
-    .marquee-item {
+    /* Technology list */
+    .tech-list { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem 1.5rem;
+      max-width: 64rem; margin: 0 auto; padding: 1rem 1.25rem; }
+    .tech-item {
       display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap;
       font-size: .95rem; letter-spacing: .05em; color: var(--wdg-soft);
     }
-    .marquee-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wdg-p); display: inline-block; }
+    .tech-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wdg-p); display: inline-block; }
 
     /* ============ Intro / contact ============ */
     .intro-line { font-size: 1.05rem; line-height: 1.9; color: var(--wdg-soft); max-width: 52rem; }
@@ -223,9 +136,6 @@
     /* ============ Cards / projects ============ */
     .proj-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
     @media (min-width: 768px) { .proj-grid { grid-template-columns: 1fr 1fr; } }
-    .tilt { perspective: 900px; }
-    .tilt .card { transform-style: preserve-3d; will-change: transform; }
-    .tilt .card .card-body { transform: translateZ(0); }
 
     /* ============ Skills ============ */
     .skill-grid { display: grid; grid-template-columns: 1fr; gap: 1.6rem; }
@@ -243,23 +153,12 @@
     @media (min-width: 768px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
 
     /* ============ Footer ============ */
+    #scroll-to-top[hidden] { display: none; }
     .site-footer { border-top: 1px solid color-mix(in srgb, var(--wdg-bc) 30%, transparent); }
   </style>
 </head>
 
 <body class="bg-base-200 text-base-content font-sans antialiased">
-
-  <!-- Custom cursor (desktop only) -->
-  <div id="cursor-dot" aria-hidden="true"></div>
-  <div id="cursor-ring" aria-hidden="true"></div>
-
-  <!-- Background orbs + constellation -->
-  <div id="bg-orph" aria-hidden="true">
-    <div class="orb orb-a"></div>
-    <div class="orb orb-b"></div>
-    <div class="orb orb-c"></div>
-  </div>
-  <canvas id="lines-canvas" aria-hidden="true"></canvas>
 
   <!-- ============ NAVBAR ============ -->
   <header class="site-navbar">
@@ -321,7 +220,7 @@
   </header>
 
   <!-- Scroll to Top -->
-  <button id="scroll-to-top" class="btn btn-primary btn-sm fixed bottom-6 right-6 z-50 opacity-0 translate-y-4 transition-all duration-300 shadow-lg" aria-label="Scroll to top">
+  <button id="scroll-to-top" hidden class="btn btn-primary btn-sm fixed bottom-6 right-6 z-50 shadow-lg" aria-label="Scroll to top">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
       <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
     </svg>
@@ -338,28 +237,20 @@
             <img src="https://www.gravatar.com/avatar/89324749a6b918c319554298ed4fae42093f22b1a0c4e552af1ef39915647d59?s=736&d=retro" alt="WeepingDogel Gravatar" />
           </div>
         </div>
-        <div class="hero-flip" id="hero-flip">
-          <h1 class="hero-name" id="hero-name">WeepingDogel</h1>
-          <div class="hero-flip-layer" aria-hidden="true">狗子</div>
-          <div class="hero-flip-layer" aria-hidden="true">Goz</div>
-        </div>
-        <div class="hero-tagline">
-          <img
-            src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&pause=1000&color=F76EEE&width=450&lines=Learning+Full-Stack+Developer;Operations+Engineer;Arch+Linux+Enthusiast"
-            alt="Typing SVG" class="typing max-w-full h-auto" />
-        </div>
+        <h1 class="hero-name" id="hero-name">WeepingDogel</h1>
+        <p class="hero-tagline">狗子 · Goz</p>
         <p class="hero-bio">
           A passionate developer and ops engineer exploring full-stack development, CI/CD, and cloud infrastructure.
           Building efficient, scalable solutions — and always learning. I use NixOS, btw.
         </p>
         <div class="hero-cta">
-          <span class="magnetic"><a class="btn btn-primary btn-sm" href="tools/">Tools</a></span>
-          <span class="magnetic"><a class="btn btn-primary btn-sm" href="donate/">Donate</a></span>
-          <span class="magnetic"><a class="btn btn-primary btn-sm" href="https://blog.weepingdogel.vip" target="_blank" rel="noopener">Blog</a></span>
-          <span class="magnetic"><a class="btn btn-secondary btn-sm" href="https://t.me/weep1ngdoge1_goz" target="_blank" rel="noopener">Telegram</a></span>
-          <span class="magnetic"><a class="btn btn-secondary btn-sm" href="mailto:weepingdogel@gmail.com">Email</a></span>
-          <span class="magnetic"><a class="btn btn-ghost btn-sm" href="https://x.com/weepingdogel_me" target="_blank" rel="noopener">X / Twitter</a></span>
-          <span class="magnetic"><a class="btn btn-ghost btn-sm" rel="me" href="https://zone.liolok.com/@WeepingDogel" target="_blank" rel="noopener">Mastodon</a></span>
+          <a class="btn btn-primary btn-sm" href="tools/">Tools</a>
+          <a class="btn btn-primary btn-sm" href="donate/">Donate</a>
+          <a class="btn btn-primary btn-sm" href="https://blog.weepingdogel.vip" target="_blank" rel="noopener">Blog</a>
+          <a class="btn btn-secondary btn-sm" href="https://t.me/weep1ngdoge1_goz" target="_blank" rel="noopener">Telegram</a>
+          <a class="btn btn-secondary btn-sm" href="mailto:weepingdogel@gmail.com">Email</a>
+          <a class="btn btn-ghost btn-sm" href="https://x.com/weepingdogel_me" target="_blank" rel="noopener">X / Twitter</a>
+          <a class="btn btn-ghost btn-sm" rel="me" href="https://zone.liolok.com/@WeepingDogel" target="_blank" rel="noopener">Mastodon</a>
         </div>
       </div>
       <div class="hero-scroll" aria-hidden="true">
@@ -368,46 +259,37 @@
       </div>
     </section>
 
-    <!-- ============ MARQUEE ============ -->
-    <section aria-hidden="true">
-      <div class="marquee-wrap">
-        <div class="marquee-track" data-dir="left">
-          <span class="marquee-item"><span class="dot"></span>Python</span>
-          <span class="marquee-item"><span class="dot"></span>Vue.js</span>
-          <span class="marquee-item"><span class="dot"></span>FastAPI</span>
-          <span class="marquee-item"><span class="dot"></span>TypeScript</span>
-          <span class="marquee-item"><span class="dot"></span>Docker</span>
-          <span class="marquee-item"><span class="dot"></span>Git</span>
-          <span class="marquee-item"><span class="dot"></span>NixOS</span>
-          <span class="marquee-item"><span class="dot"></span>Arch Linux</span>
-          <span class="marquee-item"><span class="dot"></span>Electron</span>
-          <span class="marquee-item"><span class="dot"></span>Streamlit</span>
-        </div>
-      </div>
-      <div class="marquee-wrap">
-        <div class="marquee-track" data-dir="right">
-          <span class="marquee-item"><span class="dot"></span>PyTorch</span>
-          <span class="marquee-item"><span class="dot"></span>PostgreSQL</span>
-          <span class="marquee-item"><span class="dot"></span>MySQL</span>
-          <span class="marquee-item"><span class="dot"></span>Vite</span>
-          <span class="marquee-item"><span class="dot"></span>TailwindCSS</span>
-          <span class="marquee-item"><span class="dot"></span>GitHub Actions</span>
-          <span class="marquee-item"><span class="dot"></span>OpenStack</span>
-          <span class="marquee-item"><span class="dot"></span>Portainer</span>
-          <span class="marquee-item"><span class="dot"></span>Pandas</span>
-          <span class="marquee-item"><span class="dot"></span>Cloudflare</span>
-        </div>
-      </div>
+    <section class="tech-list" aria-label="Technologies">
+      <span class="tech-item"><span class="dot"></span>Python</span>
+      <span class="tech-item"><span class="dot"></span>Vue.js</span>
+      <span class="tech-item"><span class="dot"></span>FastAPI</span>
+      <span class="tech-item"><span class="dot"></span>TypeScript</span>
+      <span class="tech-item"><span class="dot"></span>Docker</span>
+      <span class="tech-item"><span class="dot"></span>Git</span>
+      <span class="tech-item"><span class="dot"></span>NixOS</span>
+      <span class="tech-item"><span class="dot"></span>Arch Linux</span>
+      <span class="tech-item"><span class="dot"></span>Electron</span>
+      <span class="tech-item"><span class="dot"></span>Streamlit</span>
+      <span class="tech-item"><span class="dot"></span>PyTorch</span>
+      <span class="tech-item"><span class="dot"></span>PostgreSQL</span>
+      <span class="tech-item"><span class="dot"></span>MySQL</span>
+      <span class="tech-item"><span class="dot"></span>Vite</span>
+      <span class="tech-item"><span class="dot"></span>TailwindCSS</span>
+      <span class="tech-item"><span class="dot"></span>GitHub Actions</span>
+      <span class="tech-item"><span class="dot"></span>OpenStack</span>
+      <span class="tech-item"><span class="dot"></span>Portainer</span>
+      <span class="tech-item"><span class="dot"></span>Pandas</span>
+      <span class="tech-item"><span class="dot"></span>Cloudflare</span>
     </section>
 
     <!-- ============ MY INTRO ============ -->
     <section class="sec" id="intro">
       <h2 class="sec-title" data-text="My Intro">My Intro</h2>
-      <div class="intro-line reveal">
+      <div class="intro-line">
         INFP-T / Arch User / Learning FullStack Developer / CI&amp;CD / CSCI / Operations Engineer —
         I build full-stack services, keep the infra honest, and run Arch &amp; NixOS on everything that will boot.
       </div>
-      <div class="contact-row reveal">
+      <div class="contact-row">
         <a class="badge badge-lg badge-outline contact-badge" href="https://t.me/weep1ngdoge1_goz" target="_blank" rel="noopener">Telegram · @weep1ngdoge1_goz</a>
         <a class="badge badge-lg badge-outline contact-badge" href="mailto:weepingdogel@gmail.com">Gmail · weepingdogel@gmail.com</a>
         <a class="badge badge-lg badge-outline contact-badge" href="https://x.com/weepingdogel_me" target="_blank" rel="noopener">X · @weepingdogel_me</a>
@@ -419,9 +301,9 @@
     <section class="sec" id="projects">
       <h2 class="sec-title" data-text="My Projects">My Projects</h2>
 
-      <h3 class="sec-sub reveal">Personal</h3>
+      <h3 class="sec-sub">Personal</h3>
       <div class="proj-grid">
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">tinygallery-vue
@@ -436,7 +318,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">tinygallery-backend
@@ -451,7 +333,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">matrix-historian
@@ -465,7 +347,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">red-snake-ai
@@ -480,7 +362,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">Big-Ball-Swallows-Small-Ball
@@ -501,9 +383,9 @@
         </div>
       </div>
 
-      <h3 class="sec-sub reveal">Collaborations</h3>
+      <h3 class="sec-sub">Collaborations</h3>
       <div class="proj-grid">
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">gozjaro-bootstrap
@@ -517,7 +399,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">EmbeddingPaw
@@ -532,7 +414,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">me0w00f Blogger Backend
@@ -546,7 +428,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">me0w00f Blogger Frontend
@@ -560,7 +442,7 @@
             </div>
           </div>
         </div>
-        <div class="tilt">
+        <div class="project-slot">
           <div class="card card-compact bg-base-100 shadow-lg project-card">
             <div class="card-body">
               <h4 class="card-title">me0w00f-wiki
@@ -581,7 +463,7 @@
     <section class="sec" id="skills">
       <h2 class="sec-title" data-text="Skills &amp; Tools">Skills &amp; Tools</h2>
       <div class="skill-grid">
-        <div class="skill-group reveal">
+        <div class="skill-group">
           <h3>Languages &amp; Markup</h3>
           <div class="skill-row">
             <div class="tooltip" data-tip="Python"><i class="devicon-python-plain"></i></div>
@@ -597,7 +479,7 @@
             <div class="tooltip" data-tip="YAML"><i class="devicon-yaml-plain"></i></div>
           </div>
         </div>
-        <div class="skill-group reveal">
+        <div class="skill-group">
           <h3>Frontend</h3>
           <div class="skill-row">
             <div class="tooltip" data-tip="Vue.js"><i class="devicon-vuejs-plain"></i></div>
@@ -607,7 +489,7 @@
             <div class="tooltip" data-tip="Axios"><i class="devicon-axios-plain"></i></div>
           </div>
         </div>
-        <div class="skill-group reveal">
+        <div class="skill-group">
           <h3>Backend &amp; Databases</h3>
           <div class="skill-row">
             <div class="tooltip" data-tip="Node.js"><i class="devicon-nodejs-plain"></i></div>
@@ -619,7 +501,7 @@
             <div class="tooltip" data-tip="SQLite"><i class="devicon-sqlite-plain"></i></div>
           </div>
         </div>
-        <div class="skill-group reveal">
+        <div class="skill-group">
           <h3>Data Science &amp; AI</h3>
           <div class="skill-row">
             <div class="tooltip" data-tip="Pandas"><i class="devicon-pandas-plain"></i></div>
@@ -629,7 +511,7 @@
             <div class="tooltip" data-tip="Streamlit"><i class="devicon-streamlit-plain"></i></div>
           </div>
         </div>
-        <div class="skill-group reveal">
+        <div class="skill-group">
           <h3>DevOps &amp; Tooling</h3>
           <div class="skill-row">
             <div class="tooltip" data-tip="Docker"><i class="devicon-docker-plain"></i></div>
@@ -643,7 +525,7 @@
             <div class="tooltip" data-tip="Yarn"><i class="devicon-yarn-plain"></i></div>
           </div>
         </div>
-        <div class="skill-group reveal">
+        <div class="skill-group">
           <h3>Platforms &amp; OS</h3>
           <div class="skill-row">
             <div class="tooltip" data-tip="Arch Linux"><i class="devicon-archlinux-plain"></i></div>
@@ -657,7 +539,7 @@
             <div class="tooltip" data-tip="Supabase"><i class="devicon-supabase-plain"></i></div>
           </div>
         </div>
-        <div class="skill-group reveal">
+        <div class="skill-group">
           <h3>Software</h3>
           <div class="skill-row">
             <div class="tooltip" data-tip="VSCode"><i class="devicon-vscode-plain"></i></div>
@@ -804,374 +686,16 @@
 
       // Scroll to top button
       const scrollBtn = document.getElementById('scroll-to-top');
-      window.addEventListener('scroll', () => {
-        if (window.scrollY > 300) {
-          scrollBtn.classList.remove('opacity-0', 'translate-y-4');
-          scrollBtn.classList.add('opacity-100', 'translate-y-0');
-        } else {
-          scrollBtn.classList.add('opacity-0', 'translate-y-4');
-          scrollBtn.classList.remove('opacity-100', 'translate-y-0');
-        }
-      });
-
+      function updateScrollButton() {
+        const hide = window.scrollY <= 300;
+        if (scrollBtn.hidden !== hide) scrollBtn.hidden = hide;
+      }
+      window.addEventListener('scroll', updateScrollButton, { passive: true });
+      updateScrollButton();
       scrollBtn.addEventListener('click', () => {
-        if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
       });
-    })();
-  </script>
-
-  <!-- ============ Lenis smooth scroll ============ -->
-  <script>
-    (() => {
-      if (!window.Lenis) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-      const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-      window.__lenis = lenis;
-
-      // Wire Lenis into GSAP so ScrollTrigger stays in sync with smooth scroll
-      if (window.gsap && window.ScrollTrigger) {
-        gsap.registerPlugin(ScrollTrigger);
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
-        gsap.ticker.lagSmoothing(0);
-      }
-    })();
-  </script>
-
-  <!-- ============ GSAP motion system ============ -->
-  <script>
-    (() => {
-      if (!window.gsap) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-      if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-      const hasST = !!window.ScrollTrigger;
-      const finePointer = window.matchMedia('(pointer: fine)').matches;
-
-      /* ---------- Split hero name into per-letter spans ---------- */
-      const nameEl = document.getElementById('hero-name');
-      const letters = [];
-      if (nameEl) {
-        const text = nameEl.textContent;
-        nameEl.textContent = '';
-        text.split('').forEach((ch) => {
-          const s = document.createElement('span');
-          if (ch === ' ') { s.className = 'space'; }
-          else {
-            s.className = 'ltr'; s.textContent = ch;
-            // composite only while the split entrance animates; cleared on
-            // completion. No filter animation — a blur filter on text forces a
-            // filter-layer raster per letter, and demoting those layers leaves
-            // stale-pixel ghosts (Chrome/Windows ANGLE).
-            s.style.willChange = 'transform, opacity';
-          }
-          nameEl.appendChild(s);
-          letters.push(s);
-        });
-        // JS has taken over the rendering: strip the h1-level fallback paint
-        // so no second text-clip raster sits under the per-letter windows.
-        nameEl.classList.add('is-split');
-
-        /* Align each letter's gradient window into one continuous word-wide
-           gradient (letter box = word width, shifted by -letter x). */
-        const alignGradient = () => {
-          const w = nameEl.offsetWidth;
-          if (!w) return;
-          letters.forEach((s) => {
-            if (!s.classList.contains('ltr')) return;
-            s.style.backgroundSize = w + 'px 100%';
-            s.style.backgroundPosition = (-s.offsetLeft) + 'px 0';
-          });
-        };
-        requestAnimationFrame(alignGradient);
-        window.addEventListener('resize', alignGradient);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignGradient);
-      }
-
-      /* ---------- Entrance timeline ---------- */
-      const tl = gsap.timeline({
-        defaults: { ease: 'power3.out' },
-        // Park the letters as plain static text once the split settles: drop
-        // the transient compositing hints (also covers the 4s rAF-starved
-        // safety-net path, which force-completes this timeline).
-        onComplete: () => letters.forEach((s) => { s.style.willChange = 'auto'; }),
-      })
-        .from('header.site-navbar', { y: -20, opacity: 0, duration: 0.5 })
-        .from('.hero-kicker', { y: 16, opacity: 0, duration: 0.5 }, 0.1)
-        .from('#hero-avatar', { scale: 0.6, opacity: 0, duration: 0.8, ease: 'back.out(1.4)' }, 0.2)
-        .from(letters, { y: '1.1em', opacity: 0, duration: 0.7, stagger: 0.045 }, 0.35)
-        .from('.hero-tagline', { y: 14, opacity: 0, duration: 0.5 }, 0.95)
-        .from('.hero-bio', { y: 14, opacity: 0, duration: 0.5 }, 1.05)
-        .from('.hero-cta .magnetic', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06 }, 1.15)
-        .from('.hero-scroll', { opacity: 0, duration: 0.6 }, 1.6);
-
-      // Safety net: background/throttled tabs can starve the rAF ticker.
-      // Force-complete the entrance so no hero content stays invisible.
-      setTimeout(() => tl.progress(1), 4000);
-
-      /* ---------- Occasional card-flip of the name to the nicknames 狗子 / Goz ----------
-         Two absolutely-stacked gradient faces. Out: the name tilts to edge-on while the
-         nickname rotates in; hold; then the nickname tilts away as the name rotates back.
-         Randomized cadence (6-11s) so it feels occasional, not looped. */
-      const flipWrap = document.getElementById('hero-flip');
-      const flipLayers = flipWrap ? Array.from(flipWrap.querySelectorAll('.hero-flip-layer')) : [];
-      if (flipWrap && flipLayers.length && nameEl) {
-        const FLIP_T = 0.35;            // half-flip duration
-        const FLIP_CROSS = 0.12;       // stagger between faces
-        const FLIP_HOLD = 1.3;         // seconds the nickname stays face-on
-        let flipBusy = false;
-        let lastNick = -1;
-
-        const flipTo = (i) => {
-          if (flipBusy) return;
-          flipBusy = true;
-          const layer = flipLayers[i];
-          const back = FLIP_T + FLIP_CROSS + FLIP_HOLD;
-          gsap.timeline({ onComplete: () => { flipBusy = false; } })
-            .set(nameEl, { willChange: 'transform' }, 0)
-            .to(nameEl, { rotationX: -90, transformOrigin: '50% 50%', duration: FLIP_T, ease: 'power2.in' }, 0)
-            // reveal the nickname only once it has left the 90deg edge (some GPUs
-            // rasterize a plane parked at exactly 90deg as a 1px sliver), and hide
-            // it the instant it returns — the rest state is CSS visibility:hidden.
-            .set(layer, { visibility: 'visible' }, FLIP_CROSS + 0.02)
-            .to(layer, { rotationX: 0, duration: FLIP_T, ease: 'power3.out' }, FLIP_CROSS)
-            .to(layer, { rotationX: 90, duration: FLIP_T, ease: 'power2.in' }, back)
-            .set(layer, { visibility: 'hidden' }, back + FLIP_T)
-            .to(nameEl, { rotationX: 0, duration: FLIP_T, ease: 'power3.out' }, back + FLIP_CROSS)
-            .set(nameEl, { willChange: 'auto' }, back + FLIP_CROSS + FLIP_T);
-        };
-
-        const scheduleNext = () => {
-          setTimeout(() => {
-            let i = Math.floor(Math.random() * flipLayers.length);
-            if (i === lastNick && flipLayers.length > 1) i = (i + 1) % flipLayers.length;
-            lastNick = i;
-            flipTo(i);
-            scheduleNext();
-          }, 6000 + Math.random() * 5000);
-        };
-        // first flip lands after the entrance (and its 4s safety net) has settled
-        setTimeout(scheduleNext, 5500);
-      }
-
-      /* ---------- Scroll reveals (need ScrollTrigger) ---------- */
-      if (!hasST) return;
-
-      // Section titles: wrap text in .mask > .inner and slide up out of the mask
-      gsap.utils.toArray('.sec-title').forEach((el) => {
-        const text = el.getAttribute('data-text') || el.textContent;
-        el.innerHTML = '';
-        const mask = document.createElement('span'); mask.className = 'mask';
-        const inner = document.createElement('span'); inner.className = 'inner';
-        inner.textContent = text;
-        mask.appendChild(inner);
-        el.appendChild(mask);
-        gsap.from(inner, {
-          y: '110%', duration: 0.9, ease: 'power4.out',
-          scrollTrigger: { trigger: el, start: 'top 85%' },
-        });
-      });
-
-      // Generic reveals
-      gsap.utils.toArray('.reveal').forEach((el) => {
-        gsap.from(el, {
-          opacity: 0, y: 32, duration: 0.7, ease: 'power3.out',
-          clearProps: 'transform, opacity',
-          scrollTrigger: { trigger: el, start: 'top 88%' },
-        });
-      });
-
-      // Project cards — staggered rise; clearProps so tilt/hover stay free
-      gsap.utils.toArray('.proj-grid').forEach((grid) => {
-        gsap.from(grid.querySelectorAll('.project-card'), {
-          opacity: 0, y: 40, duration: 0.65, ease: 'power3.out',
-          stagger: 0.09, clearProps: 'transform, opacity',
-          scrollTrigger: { trigger: grid, start: 'top 82%' },
-        });
-      });
-
-      // Skill icons pop in
-      gsap.from('#skills .tooltip', {
-        opacity: 0, y: 12, duration: 0.4, stagger: 0.012, ease: 'power2.out',
-        clearProps: 'transform, opacity',
-        scrollTrigger: { trigger: '#skills', start: 'top 70%' },
-      });
-
-      // Device blocks cascade
-      gsap.from('#devices .dev-block', {
-        opacity: 0, y: 20, duration: 0.5, stagger: 0.1, ease: 'power2.out',
-        clearProps: 'transform, opacity',
-        scrollTrigger: { trigger: '#devices', start: 'top 75%' },
-      });
-
-      // Stat images fade up in sequence
-      gsap.from('#gh-stats .stats-grid img', {
-        opacity: 0, y: 24, duration: 0.6, stagger: 0.12, ease: 'power2.out',
-        clearProps: 'transform, opacity',
-        scrollTrigger: { trigger: '#gh-stats', start: 'top 75%' },
-      });
-
-      // Footer
-      gsap.from('footer.site-footer > aside', {
-        opacity: 0, y: 24, duration: 0.6, ease: 'power3.out',
-        scrollTrigger: { trigger: 'footer.site-footer', start: 'top 95%' },
-      });
-
-      // Infinite marquee — duplicate content, then loop at -50%
-      gsap.utils.toArray('.marquee-track').forEach((track) => {
-        track.innerHTML += track.innerHTML;
-        const dir = track.dataset.dir === 'right' ? -1 : 1;
-        gsap.to(track, {
-          xPercent: -50 * dir, ease: 'none',
-          duration: 22, repeat: -1,
-        });
-      });
-
-      // Hero parallax scrub-out
-      gsap.to('.hero-inner', {
-        y: 160, opacity: 0, ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 10%', scrub: true },
-      });
-      gsap.to('#hero-avatar', {
-        y: -120, ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true },
-      });
-
-      // Background orbs drift
-      gsap.utils.toArray('#bg-orph .orb').forEach((o, i) => {
-        gsap.to(o, {
-          x: () => (Math.random() - 0.5) * 80,
-          y: () => (Math.random() - 0.5) * 80,
-          duration: 14 + i * 4, repeat: -1, yoyo: true, ease: 'sine.inOut',
-        });
-      });
-
-      /* ---------- Magnetic buttons + 3D tilt + custom cursor (fine pointer only) ---------- */
-      if (finePointer) {
-        document.querySelectorAll('.magnetic').forEach((el) => {
-          el.addEventListener('mousemove', (e) => {
-            const r = el.getBoundingClientRect();
-            const x = (e.clientX - r.left - r.width / 2) * 0.35;
-            const y = (e.clientY - r.top - r.height / 2) * 0.35;
-            gsap.to(el, { x, y, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
-          });
-          el.addEventListener('mouseleave', () => {
-            gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
-          });
-        });
-
-        document.querySelectorAll('.tilt .card').forEach((card) => {
-          card.addEventListener('mousemove', (e) => {
-            const r = card.getBoundingClientRect();
-            const px = (e.clientX - r.left) / r.width - 0.5;
-            const py = (e.clientY - r.top) / r.height - 0.5;
-            gsap.to(card, {
-              rotationY: px * 14, rotationX: -py * 14,
-              transformPerspective: 900, duration: 0.3, ease: 'power2.out', overwrite: 'auto',
-            });
-          });
-          card.addEventListener('mouseleave', () => {
-            gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
-          });
-        });
-
-        const dot = document.getElementById('cursor-dot');
-        const ring = document.getElementById('cursor-ring');
-        document.addEventListener('mousemove', (e) => {
-          gsap.to(dot, { x: e.clientX - 4, y: e.clientY - 4, duration: 0.1, ease: 'power2.out', overwrite: 'auto' });
-          gsap.to(ring, { x: e.clientX - 18, y: e.clientY - 18, duration: 0.55, ease: 'power3.out', overwrite: 'auto' });
-          gsap.to([dot, ring], { opacity: 1, duration: 0.4, overwrite: 'auto' });
-        });
-        const hoverSel = 'a, button, .project-card, .tooltip, .magnetic';
-        document.addEventListener('mouseover', (e) => {
-          ring.classList.toggle('is-hover', !!(e.target.closest && e.target.closest(hoverSel)));
-        });
-      }
-
-      // Lazy images shift layout — resync trigger positions
-      window.addEventListener('load', () => ScrollTrigger.refresh());
-    })();
-  </script>
-
-  <!-- ============ Constellation canvas ============ -->
-  <script>
-    (() => {
-      const canvas = document.getElementById('lines-canvas');
-      const ctx = canvas.getContext('2d');
-      let points = [];
-      let vw, vh;
-
-      function resize() {
-        vw = window.innerWidth;
-        vh = window.innerHeight;
-        canvas.width = vw;
-        canvas.height = vh;
-      }
-
-      function getRandomPoints(count) {
-        const pts = [];
-        for (let i = 0; i < count; i++) {
-          pts.push({
-            x: Math.random() * vw,
-            y: Math.random() * vh,
-            vx: (Math.random() - 0.5) * 0.3,
-            vy: (Math.random() - 0.5) * 0.3,
-          });
-        }
-        return pts;
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, vw, vh);
-
-        // Primary color from the active DaisyUI theme (resolved alias: oklch() or hex fallback)
-        const color = getComputedStyle(document.documentElement).getPropertyValue('--wdg-p').trim() || '#6366f1';
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1;
-
-        for (let i = 0; i < points.length; i++) {
-          for (let j = i + 1; j < points.length; j++) {
-            const dx = points[i].x - points[j].x;
-            const dy = points[i].y - points[j].y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 250) {
-              ctx.globalAlpha = (1 - dist / 250) * 0.5;
-              ctx.beginPath();
-              ctx.moveTo(points[i].x, points[i].y);
-              ctx.lineTo(points[j].x, points[j].y);
-              ctx.stroke();
-            }
-          }
-        }
-        ctx.globalAlpha = 1;
-
-        for (const p of points) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < -50) p.x = vw + 50;
-          if (p.x > vw + 50) p.x = -50;
-          if (p.y < -50) p.y = vh + 50;
-          if (p.y > vh + 50) p.y = -50;
-        }
-
-        requestAnimationFrame(draw);
-      }
-
-      function init() {
-        resize();
-        points = getRandomPoints(25);
-        draw();
-      }
-
-      window.addEventListener('resize', () => {
-        resize();
-        points = getRandomPoints(25);
-      });
-
-      init();
     })();
   </script>
 </body>
