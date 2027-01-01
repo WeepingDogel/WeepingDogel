@@ -1,4 +1,6 @@
-import MD5 from "crypto-js/md5.js";
+import { md5 } from "@noble/hashes/legacy.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+const md5Hex = (text) => bytesToHex(md5(utf8ToBytes(text)));
 // Keep the original calculator and converters scoped to the mounted tools page.
 export function mountTools(root, active) {
   const byId = (id) => root.querySelector("#" + id);
@@ -880,8 +882,7 @@ export function mountTools(root, active) {
 
     try {
       if (algorithm === "md5") {
-        // Use crypto-js for MD5
-        const hash = MD5(input).toString();
+        const hash = md5Hex(input);
         output.value = hash;
       } else {
         // Use Web Crypto API for SHA
@@ -925,7 +926,7 @@ export function mountTools(root, active) {
     }
 
     try {
-      const computedHash = MD5(input).toString().toLowerCase();
+      const computedHash = md5Hex(input);
       const match = computedHash === hashToCompare;
 
       if (match) {

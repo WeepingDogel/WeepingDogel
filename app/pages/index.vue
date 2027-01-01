@@ -17,7 +17,7 @@ import {
   BookOpen,
   Monitor,
   Smartphone,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import p from "~/data/profile.json";
 useHead({
   title: "WeepingDogel | Full-Stack Developer & Operations Engineer",

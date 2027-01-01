@@ -6,7 +6,7 @@ import {
   Menu,
   X,
   ArrowUpRight,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import themes from "~/data/themes.json";
 const theme = ref(""),
   open = ref(false),
