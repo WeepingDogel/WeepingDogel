@@ -32,6 +32,7 @@ test("Direct navigation to tools and donation routes", async () => {
     "temperature",
     "weight",
     "length",
+    "text",
     "hash",
     "encrypt",
     "encode",

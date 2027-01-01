@@ -9,14 +9,20 @@ const tools = {
   temperature: "Temperature",
   weight: "Weight",
   length: "Length",
-  hash: "Hash",
-  encrypt: "Encrypt/Decrypt",
-  encode: "Encode/Decode",
+  text: "Text Toolkit",
 };
+const route = useRoute();
 const active = ref("world-clock");
+function syncTool() {
+  const id = route.query.tool;
+  active.value =
+    typeof id === "string" && Object.hasOwn(tools, id) ? id : "world-clock";
+}
+watch(() => route.query.tool, syncTool);
 const box = ref<HTMLElement>();
 const actions = shallowRef<ReturnType<typeof mountTools>>();
 onMounted(() => {
+  syncTool();
   actions.value = mountTools(box.value, () => active.value);
 });
 watch(active, () => actions.value?.refresh(), { flush: "post" });
@@ -34,11 +40,23 @@ onBeforeUnmount(() => actions.value?.dispose());
           v-for="(label, id) in tools"
           :key="id"
           :aria-pressed="active === id"
-          class="btn btn-sm lg:justify-start"
+          class="btn btn-sm lg:justify-start lg:h-auto lg:py-2"
           :class="active === id ? 'btn-primary' : 'btn-ghost'"
-          @click="active = id"
+          @click="
+            navigateTo(
+              { path: route.path, query: { ...route.query, tool: id } },
+              { replace: true },
+            )
+          "
         >
-          {{ label }}
+          <span
+            >{{ label
+            }}<small
+              v-if="id === 'text'"
+              class="hidden lg:block font-normal text-xs text-left"
+              >Encode · Encrypt · Hash</small
+            ></span
+          >
         </button>
       </nav>
       <div id="tool-content" class="min-w-0">
@@ -432,110 +450,10 @@ onBeforeUnmount(() => actions.value?.dispose());
             </div>
           </div>
         </div>
-        <!-- Currency Conversion -->
-        <div class="tool-panel" id="currency" v-show="active === 'currency'">
-          <h2 class="text-xl font-bold mb-4">Currency Conversion</h2>
-          <div class="card bg-base-200 max-w-2xl mx-auto">
-            <div class="card-body">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="label">
-                    <span class="text-sm">From</span>
-                  </label>
-                  <select class="select w-full" id="currency-from">
-                    <optgroup label="Fiat Currencies">
-                      <option value="USD">USD - US Dollar</option>
-                      <option value="EUR">EUR - Euro</option>
-                      <option value="GBP">GBP - British Pound</option>
-                      <option value="CNY">CNY - Chinese Yuan</option>
-                      <option value="JPY">JPY - Japanese Yen</option>
-                      <option value="KRW">KRW - South Korean Won</option>
-                      <option value="AUD">AUD - Australian Dollar</option>
-                      <option value="CAD">CAD - Canadian Dollar</option>
-                      <option value="CHF">CHF - Swiss Franc</option>
-                      <option value="INR">INR - Indian Rupee</option>
-                      <option value="SGD">SGD - Singapore Dollar</option>
-                      <option value="HKD">HKD - Hong Kong Dollar</option>
-                    </optgroup>
-                    <optgroup label="Cryptocurrencies">
-                      <option value="BTC">BTC - Bitcoin</option>
-                      <option value="ETH">ETH - Ethereum</option>
-                      <option value="BNB">BNB - Binance Coin</option>
-                      <option value="SOL">SOL - Solana</option>
-                      <option value="XRP">XRP - Ripple</option>
-                      <option value="ADA">ADA - Cardano</option>
-                      <option value="DOGE">DOGE - Dogecoin</option>
-                      <option value="DOT">DOT - Polkadot</option>
-                      <option value="MATIC">MATIC - Polygon</option>
-                      <option value="LTC">LTC - Litecoin</option>
-                      <option value="AVAX">AVAX - Avalanche</option>
-                      <option value="USDT">USDT - Tether</option>
-                      <option value="USDC">USDC - USD Coin</option>
-                    </optgroup>
-                  </select>
-                  <input
-                    class="input w-full mt-2"
-                    id="currency-amount"
-                    placeholder="Amount"
-                    type="number"
-                    value="1"
-                  />
-                </div>
-                <div>
-                  <label class="label">
-                    <span class="text-sm">To</span>
-                  </label>
-                  <select class="select w-full" id="currency-to">
-                    <optgroup label="Fiat Currencies">
-                      <option value="USD">USD - US Dollar</option>
-                      <option selected="" value="EUR">EUR - Euro</option>
-                      <option value="GBP">GBP - British Pound</option>
-                      <option value="CNY">CNY - Chinese Yuan</option>
-                      <option value="JPY">JPY - Japanese Yen</option>
-                      <option value="KRW">KRW - South Korean Won</option>
-                      <option value="AUD">AUD - Australian Dollar</option>
-                      <option value="CAD">CAD - Canadian Dollar</option>
-                      <option value="CHF">CHF - Swiss Franc</option>
-                      <option value="INR">INR - Indian Rupee</option>
-                      <option value="SGD">SGD - Singapore Dollar</option>
-                      <option value="HKD">HKD - Hong Kong Dollar</option>
-                    </optgroup>
-                    <optgroup label="Cryptocurrencies">
-                      <option value="BTC">BTC - Bitcoin</option>
-                      <option value="ETH">ETH - Ethereum</option>
-                      <option value="BNB">BNB - Binance Coin</option>
-                      <option value="SOL">SOL - Solana</option>
-                      <option value="XRP">XRP - Ripple</option>
-                      <option value="ADA">ADA - Cardano</option>
-                      <option value="DOGE">DOGE - Dogecoin</option>
-                      <option value="DOT">DOT - Polkadot</option>
-                      <option value="MATIC">MATIC - Polygon</option>
-                      <option value="LTC">LTC - Litecoin</option>
-                      <option value="AVAX">AVAX - Avalanche</option>
-                      <option value="USDT">USDT - Tether</option>
-                      <option value="USDC">USDC - USD Coin</option>
-                    </optgroup>
-                  </select>
-                  <input
-                    class="input w-full mt-2"
-                    id="currency-result"
-                    readonly=""
-                    type="text"
-                  />
-                </div>
-              </div>
-              <button
-                @click="actions?.convertCurrency()"
-                class="btn btn-primary w-full mt-4"
-              >
-                Convert
-              </button>
-              <p class="text-xs text-base-content/60 mt-2" id="currency-status">
-                Loading exchange rates...
-              </p>
-            </div>
-          </div>
-        </div>
+        <CurrencyPanel
+          :active="active === 'currency'"
+          v-show="active === 'currency'"
+        />
         <!-- Temperature Conversion -->
         <div
           class="tool-panel"
@@ -726,285 +644,7 @@ onBeforeUnmount(() => actions.value?.dispose());
             </div>
           </div>
         </div>
-        <!-- Hash Tools -->
-        <div class="tool-panel" id="hash" v-show="active === 'hash'">
-          <h2 class="text-xl font-bold mb-4">
-            Hash Generator &amp; MD5 Verifier
-          </h2>
-          <div class="card bg-base-200">
-            <div class="card-body">
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Hash Algorithm</span>
-                </label>
-                <select class="select w-full" id="hash-algorithm">
-                  <option value="md5">MD5</option>
-                  <option value="sha1">SHA-1</option>
-                  <option value="sha256">SHA-256</option>
-                  <option value="sha384">SHA-384</option>
-                  <option value="sha512">SHA-512</option>
-                </select>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Input Text</span>
-                </label>
-                <textarea
-                  @input="actions?.generateHash()"
-                  class="textarea w-full h-32"
-                  id="hash-input"
-                  placeholder="Enter text to hash"
-                ></textarea>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Hash Result</span>
-                </label>
-                <input
-                  class="input w-full font-mono text-sm"
-                  id="hash-output"
-                  readonly=""
-                  type="text"
-                />
-                <button
-                  @click="actions?.copyToClipboard('hash-output')"
-                  class="btn btn-ghost btn-sm mt-2"
-                >
-                  Copy Hash
-                </button>
-              </div>
-              <div class="divider">MD5 Verification</div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Text to Verify</span>
-                </label>
-                <textarea
-                  @input="actions?.verifyMD5()"
-                  class="textarea w-full h-24"
-                  id="md5-verify-input"
-                  placeholder="Enter text to verify"
-                ></textarea>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">MD5 Hash to Compare</span>
-                </label>
-                <input
-                  @input="actions?.verifyMD5()"
-                  class="input w-full font-mono text-sm"
-                  id="md5-verify-hash"
-                  placeholder="Enter MD5 hash"
-                  type="text"
-                />
-              </div>
-              <div class="alert" id="md5-verify-result">
-                <span id="md5-verify-message"
-                  >Enter text and hash to verify</span
-                >
-              </div>
-              <div class="divider">SHA Hash Verification</div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">SHA Algorithm</span>
-                </label>
-                <select class="select w-full" id="sha-verify-algorithm">
-                  <option value="sha1">SHA-1</option>
-                  <option value="sha256">SHA-256</option>
-                  <option value="sha384">SHA-384</option>
-                  <option value="sha512">SHA-512</option>
-                </select>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Text to Verify</span>
-                </label>
-                <textarea
-                  @input="actions?.verifySHA()"
-                  class="textarea w-full h-24"
-                  id="sha-verify-input"
-                  placeholder="Enter text to verify"
-                ></textarea>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">SHA Hash to Compare</span>
-                </label>
-                <input
-                  @input="actions?.verifySHA()"
-                  class="input w-full font-mono text-sm"
-                  id="sha-verify-hash"
-                  placeholder="Enter SHA hash"
-                  type="text"
-                />
-              </div>
-              <div class="alert" id="sha-verify-result">
-                <span id="sha-verify-message"
-                  >Enter text and hash to verify</span
-                >
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Encrypt/Decrypt -->
-        <div class="tool-panel" id="encrypt" v-show="active === 'encrypt'">
-          <h2 class="text-xl font-bold mb-4">
-            Text Encryption &amp; Decryption
-          </h2>
-          <div class="card bg-base-200">
-            <div class="card-body">
-              <div class="tabs tabs-box mb-4">
-                <button
-                  class="tab tab-active"
-                  data-encrypt-mode="encrypt"
-                  type="button"
-                >
-                  Encrypt
-                </button>
-                <button class="tab" data-encrypt-mode="decrypt" type="button">
-                  Decrypt
-                </button>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Encryption Method</span>
-                </label>
-                <select class="select w-full" id="encrypt-method">
-                  <option value="caesar">Caesar Cipher</option>
-                  <option value="atbash">Atbash Cipher</option>
-                  <option value="rot13">ROT13</option>
-                  <option value="vigenere">Vigenère Cipher</option>
-                  <option value="xor">XOR Cipher</option>
-                  <option value="railfence">Rail Fence Cipher</option>
-                  <option value="bacon">Bacon Cipher</option>
-                  <option value="reverse">Reverse Text</option>
-                </select>
-              </div>
-              <div class="mb-4" id="encrypt-key-group">
-                <label class="label">
-                  <span class="text-sm" id="encrypt-key-label"
-                    >Key (Shift for Caesar Cipher)</span
-                  >
-                </label>
-                <input
-                  class="input w-full"
-                  id="encrypt-key"
-                  max="25"
-                  min="1"
-                  placeholder="Enter key"
-                  type="number"
-                  value="3"
-                />
-                <p
-                  class="text-xs text-base-content/60 mt-1"
-                  id="encrypt-key-hint"
-                >
-                  For Caesar: number (1-25). For Vigenère/XOR: text key. For
-                  Rail Fence: number of rails.
-                </p>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Input Text</span>
-                </label>
-                <textarea
-                  class="textarea w-full h-32"
-                  id="encrypt-input"
-                  placeholder="Enter text to encrypt or decrypt"
-                ></textarea>
-              </div>
-              <button
-                @click="actions?.processEncrypt()"
-                class="btn btn-primary w-full mb-4"
-              >
-                Process
-              </button>
-              <div>
-                <label class="label">
-                  <span class="text-sm">Result</span>
-                </label>
-                <textarea
-                  class="textarea w-full h-32"
-                  id="encrypt-output"
-                  readonly=""
-                ></textarea>
-              </div>
-              <button
-                @click="actions?.copyToClipboard('encrypt-output')"
-                class="btn btn-ghost btn-sm mt-2"
-              >
-                Copy Result
-              </button>
-            </div>
-          </div>
-        </div>
-        <!-- Encode/Decode -->
-        <div class="tool-panel" id="encode" v-show="active === 'encode'">
-          <h2 class="text-xl font-bold mb-4">Encode &amp; Decode</h2>
-          <div class="card bg-base-200">
-            <div class="card-body">
-              <div class="tabs tabs-box mb-4">
-                <button
-                  class="tab tab-active"
-                  data-encode-mode="encode"
-                  type="button"
-                >
-                  Encode
-                </button>
-                <button class="tab" data-encode-mode="decode" type="button">
-                  Decode
-                </button>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Encoding Method</span>
-                </label>
-                <select class="select w-full" id="encode-method">
-                  <option value="base64">Base64</option>
-                  <option value="url">URL Encoding</option>
-                  <option value="hex">Hexadecimal</option>
-                  <option value="binary">Binary</option>
-                  <option value="html">HTML Entities</option>
-                  <option value="ascii">ASCII Codes</option>
-                  <option value="morse">Morse Code</option>
-                  <option value="unicode">Unicode Escape</option>
-                  <option value="punycode">Punycode</option>
-                </select>
-              </div>
-              <div class="mb-4">
-                <label class="label">
-                  <span class="text-sm">Input</span>
-                </label>
-                <textarea
-                  class="textarea w-full h-32"
-                  id="encode-input"
-                  placeholder="Enter text to encode or decode"
-                ></textarea>
-              </div>
-              <button
-                @click="actions?.processEncode()"
-                class="btn btn-primary w-full mb-4"
-              >
-                Process
-              </button>
-              <div>
-                <label class="label">
-                  <span class="text-sm">Result</span>
-                </label>
-                <textarea
-                  class="textarea w-full h-32"
-                  id="encode-output"
-                  readonly=""
-                ></textarea>
-              </div>
-              <button
-                @click="actions?.copyToClipboard('encode-output')"
-                class="btn btn-ghost btn-sm mt-2"
-              >
-                Copy Result
-              </button>
-            </div>
-          </div>
-        </div>
+        <TextToolkit v-show="active === 'text'" />
       </div>
     </div>
   </main>

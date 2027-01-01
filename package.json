@@ -15,8 +15,10 @@
     "@noble/hashes": "^2.5.1",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
+    "entities": "^7.0.1",
     "gsap": "^3.15.1",
     "nuxt": "^4.7.1",
+    "punycode": "^2.3.1",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.49",
     "vue-router": "^5.7.7"
