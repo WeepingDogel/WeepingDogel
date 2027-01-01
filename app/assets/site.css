@@ -276,9 +276,51 @@ header nav .router-link-active:not([href^="/#"]) {
 .skill-icon {
   flex: none;
   object-fit: contain;
-  background: #fafaff;
-  border-radius: 6px;
-  padding: 3px;
+  background: transparent;
+  padding: 1px;
+}
+/* Keep the dark marks legible without a backing tile. */
+.skill-icon:is(
+  [src$="/apple.svg"],
+  [src$="/github.svg"],
+  [src$="/latex.svg"],
+  [src$="/markdown.svg"],
+  [src$="/mariadb.svg"]
+) {
+  filter: var(--mark-filter, none);
+}
+.skill-icon:is(
+  [src$="/bash.svg"],
+  [src$="/pandas.svg"],
+  [src$="/sqlalchemy.svg"],
+  [src$="/mysql.svg"],
+  [src$="/axios.svg"]
+) {
+  filter: var(--ink-filter, none);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --mark-filter: invert(1);
+    --ink-filter: brightness(1.6) drop-shadow(0 0 1px #ffffff85);
+  }
+}
+:root:is(
+  [data-theme="dark"],
+  [data-theme="synthwave"],
+  [data-theme="halloween"],
+  [data-theme="forest"],
+  [data-theme="aqua"],
+  [data-theme="black"],
+  [data-theme="luxury"],
+  [data-theme="dracula"],
+  [data-theme="business"],
+  [data-theme="night"],
+  [data-theme="coffee"],
+  [data-theme="dim"],
+  [data-theme="sunset"]
+) {
+  --mark-filter: invert(1);
+  --ink-filter: brightness(1.6) drop-shadow(0 0 1px #ffffff85);
 }
 @media (max-width: 380px) {
   .skill-group li {
