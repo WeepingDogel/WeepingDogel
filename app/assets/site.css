@@ -264,6 +264,31 @@ header nav .router-link-active:not([href^="/#"]) {
   gap: 10px;
   font-weight: 600;
 }
+.skill-group {
+  padding-block: 24px;
+  row-gap: 16px;
+}
+.skill-group .skill-icon {
+  padding: 2px;
+  width: 30px;
+  height: 30px;
+}
+.skill-icon {
+  flex: none;
+  object-fit: contain;
+  background: #fafaff;
+  border-radius: 6px;
+  padding: 3px;
+}
+@media (max-width: 380px) {
+  .skill-group li {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .skill-group ul {
+    column-gap: 6px;
+  }
+}
 #devices svg {
   color: var(--color-primary);
 }

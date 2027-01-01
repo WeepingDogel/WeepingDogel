@@ -19,6 +19,9 @@ import {
   Smartphone,
 } from "@lucide/vue";
 import p from "~/data/profile.json";
+function skillLogo(name: string) {
+  return `/skills/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.svg`;
+}
 useHead({
   title: "WeepingDogel | Full-Stack Developer & Operations Engineer",
   meta: [
@@ -297,17 +300,44 @@ const failed = ref<string[]>([]);
     <section class="block-section split" id="skills">
       <h2 class="heading">Skills &amp; Tools</h2>
       <div>
-        <div class="flex gap-2 flex-wrap mb-6" aria-label="Technologies">
-          <span
+        <ul class="flex flex-wrap gap-2 mb-6" aria-label="Technologies">
+          <li
             v-for="s in p.tech"
             :key="s"
-            class="bg-base-200 px-3 py-1 rounded-md text-sm"
-            >{{ s }}</span
+            class="inline-flex items-center gap-2 bg-base-200 px-3 py-2 rounded-lg text-sm"
           >
-        </div>
-        <div v-for="(items, name) in p.skills" :key="name" class="spec">
+            <img
+              :src="skillLogo(s)"
+              alt=""
+              loading="lazy"
+              class="skill-icon"
+              width="22"
+              height="22"
+            />{{ s }}
+          </li>
+        </ul>
+        <div
+          v-for="(items, name) in p.skills"
+          :key="name"
+          class="spec skill-group"
+        >
           <strong>{{ name }}</strong>
-          <p>{{ items.join(" · ") }}</p>
+          <ul class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-4">
+            <li
+              v-for="item in items"
+              :key="item"
+              class="flex items-center gap-2 text-sm"
+            >
+              <img
+                :src="skillLogo(item)"
+                alt=""
+                loading="lazy"
+                class="skill-icon"
+                width="28"
+                height="28"
+              />{{ item }}
+            </li>
+          </ul>
         </div>
       </div>
     </section>

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import profile from "../app/data/profile.json" with { type: "json" };
 const html = async (path) =>
   readFile(
-    new URL("../.output/public/" + path + "index.html", import.meta.url),
+    new URL("../dist/" + path + "index.html", import.meta.url),
     "utf8",
   );
 test("Static homepage contains the original project and contact destinations", async () => {
@@ -14,8 +14,12 @@ test("Static homepage contains the original project and contact destinations", a
     assert.ok(page.includes(`href="${url}"`), url);
   for (const id of ["intro", "projects", "skills", "devices", "gh-stats"])
     assert.ok(page.includes(`id="${id}"`), id);
-  for (const skill of Object.values(profile.skills).flat())
+  for (const skill of Object.values(profile.skills).flat()) {
     assert.ok(page.includes(skill), skill);
+    const url = `/skills/${skill.toLowerCase().replace(/[^a-z0-9]/g, "")}.svg`;
+    assert.ok(page.includes(`src="${url}"`), skill);
+    assert.match(await readFile("dist" + url, "utf8"), /<svg\b/);
+  }
 });
 test("Direct navigation to tools and donation routes", async () => {
   const tools = await html("tools/");
@@ -36,6 +40,6 @@ test("Direct navigation to tools and donation routes", async () => {
   assert.match(await html("donate/"), /src="\/donate\/weixin.jpg"/);
   assert.deepEqual(
     await readFile("public/donate/weixin.jpg"),
-    await readFile(".output/public/donate/weixin.jpg"),
+    await readFile("dist/donate/weixin.jpg"),
   );
 });
