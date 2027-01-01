@@ -23,12 +23,14 @@ test("Static homepage contains the original project and contact destinations", a
 });
 test("Direct navigation to tools and donation routes", async () => {
   const tools = await html("tools/");
+  assert.ok(!tools.includes("Encode · Encrypt · Hash"));
   assert.equal(tools.match(/class="world-clock/g)?.length, 41);
   for (const id of [
     "world-clock",
     "year-progress",
     "calculator",
     "currency",
+    "fuel",
     "temperature",
     "weight",
     "length",

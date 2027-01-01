@@ -6,6 +6,7 @@ const tools = {
   "year-progress": "Year Progress",
   calculator: "Calculator",
   currency: "Currency",
+  fuel: "Fuel Prices",
   temperature: "Temperature",
   weight: "Weight",
   length: "Length",
@@ -49,14 +50,7 @@ onBeforeUnmount(() => actions.value?.dispose());
             )
           "
         >
-          <span
-            >{{ label
-            }}<small
-              v-if="id === 'text'"
-              class="hidden lg:block font-normal text-xs text-left"
-              >Encode · Encrypt · Hash</small
-            ></span
-          >
+          {{ label }}
         </button>
       </nav>
       <div id="tool-content" class="min-w-0">
@@ -454,6 +448,7 @@ onBeforeUnmount(() => actions.value?.dispose());
           :active="active === 'currency'"
           v-show="active === 'currency'"
         />
+        <FuelPrices :active="active === 'fuel'" v-show="active === 'fuel'" />
         <!-- Temperature Conversion -->
         <div
           class="tool-panel"
