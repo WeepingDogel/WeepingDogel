@@ -1,0 +1,224 @@
+{
+  "bio": "A passionate developer and ops engineer exploring full-stack development, CI/CD, and cloud infrastructure.   Building efficient, scalable solutions — and always learning. I use NixOS, btw.",
+  "intro": "INFP-T / Arch User / Learning FullStack Developer / CI&CD / CSCI / Operations Engineer — I build full-stack services, keep the infra honest, and run Arch & NixOS on everything that will boot.",
+  "social": [
+    {
+      "label": "Telegram",
+      "url": "https://t.me/weep1ngdoge1_goz"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:weepingdogel@gmail.com"
+    },
+    {
+      "label": "X / Twitter",
+      "url": "https://x.com/weepingdogel_me"
+    },
+    {
+      "label": "Mastodon",
+      "url": "https://zone.liolok.com/@WeepingDogel"
+    }
+  ],
+  "contacts": [
+    {
+      "label": "Telegram · @weep1ngdoge1_goz",
+      "url": "https://t.me/weep1ngdoge1_goz"
+    },
+    {
+      "label": "Gmail · weepingdogel@gmail.com",
+      "url": "mailto:weepingdogel@gmail.com"
+    },
+    {
+      "label": "X · @weepingdogel_me",
+      "url": "https://x.com/weepingdogel_me"
+    },
+    {
+      "label": "Mastodon · @WeepingDogel",
+      "url": "https://zone.liolok.com/@WeepingDogel"
+    }
+  ],
+  "tech": [
+    "Python",
+    "Vue.js",
+    "FastAPI",
+    "TypeScript",
+    "Docker",
+    "Git",
+    "NixOS",
+    "Arch Linux",
+    "Electron",
+    "Streamlit",
+    "PyTorch",
+    "PostgreSQL",
+    "MySQL",
+    "Vite",
+    "TailwindCSS",
+    "GitHub Actions",
+    "OpenStack",
+    "Portainer",
+    "Pandas",
+    "Cloudflare"
+  ],
+  "projects": [
+    {
+      "name": "tinygallery-vue",
+      "desc": "A lightweight and modern gallery front-end built with Vue.",
+      "url": "https://github.com/WeepingDogel/tinygallery-vue",
+      "stars": "https://img.shields.io/github/stars/WeepingDogel/tinygallery-vue?style=flat&logo=github&label=stars",
+      "tags": ["Vue.js", "Vite"],
+      "group": "Personal"
+    },
+    {
+      "name": "tinygallery-backend",
+      "desc": "The FastAPI-powered backend for the Tiny Gallery project.",
+      "url": "https://github.com/WeepingDogel/tinygallery-backend",
+      "stars": "https://img.shields.io/github/stars/WeepingDogel/tinygallery-backend?style=flat&logo=github&label=stars",
+      "tags": ["Python", "FastAPI"],
+      "group": "Personal"
+    },
+    {
+      "name": "matrix-historian",
+      "desc": "A tool to archive and browse Matrix chat history.",
+      "url": "https://github.com/WeepingDogel/matrix-historian",
+      "stars": "https://img.shields.io/github/stars/WeepingDogel/matrix-historian?style=flat&logo=github&label=stars",
+      "tags": ["Python"],
+      "group": "Personal"
+    },
+    {
+      "name": "red-snake-ai",
+      "desc": "An AI project involving the classic Snake game.",
+      "url": "https://github.com/me0w00f/red-snake-ai",
+      "stars": "https://img.shields.io/github/stars/me0w00f/red-snake-ai?style=flat&logo=github&label=stars",
+      "tags": ["Python", "AI/RL"],
+      "group": "Personal"
+    },
+    {
+      "name": "Big-Ball-Swallows-Small-Ball",
+      "desc": "🎮 Big Ball Swallows Small Ball - An addictive arcade game with AI support. Control a demon ball to         eat smaller dots while avoiding bigger ones. Features dynamic movement, rainbow effects, and         reinforcement learning capabilities. Built with Pygame and PyTorch. 😈 🌈",
+      "url": "https://github.com/me0w00f/Big-Ball-Swallows-Small-Ball",
+      "stars": "https://img.shields.io/github/stars/me0w00f/Big-Ball-Swallows-Small-Ball?style=flat&logo=github&label=stars",
+      "tags": ["Python", "AI/RL"],
+      "group": "Personal"
+    },
+    {
+      "name": "gozjaro-bootstrap",
+      "desc": "Bootstrap scripts for the Gozjaro organization.",
+      "url": "https://github.com/Gozjaro/gozjaro-bootstrap",
+      "stars": "https://img.shields.io/github/stars/Gozjaro/gozjaro-bootstrap?style=flat&logo=github&label=stars",
+      "tags": ["Shell"],
+      "group": "Collaborations"
+    },
+    {
+      "name": "EmbeddingPaw",
+      "desc": "A collaborative project related to text embeddings.",
+      "url": "https://github.com/Kira-Pgr/EmbeddingPaw",
+      "stars": "https://img.shields.io/github/stars/Kira-Pgr/EmbeddingPaw?style=flat&logo=github&label=stars",
+      "tags": ["Python", "AI/ML"],
+      "group": "Collaborations"
+    },
+    {
+      "name": "me0w00f Blogger Backend",
+      "desc": "Backend service for the me0w00f organization's blog.",
+      "url": "https://github.com/me0w00f/me0w00f_organization_blogger_backend",
+      "stars": "https://img.shields.io/github/stars/me0w00f/me0w00f_organization_blogger_backend?style=flat&logo=github&label=stars",
+      "tags": ["Python"],
+      "group": "Collaborations"
+    },
+    {
+      "name": "me0w00f Blogger Frontend",
+      "desc": "Frontend interface for the me0w00f organization's blog.",
+      "url": "https://github.com/me0w00f/me0w00f_organization_blogger_frontend",
+      "stars": "https://img.shields.io/github/stars/me0w00f/me0w00f_organization_blogger_frontend?style=flat&logo=github&label=stars",
+      "tags": ["Vue.js"],
+      "group": "Collaborations"
+    },
+    {
+      "name": "me0w00f-wiki",
+      "desc": "A collaborative wiki for the me0w00f organization.",
+      "url": "https://github.com/me0w00f/me0w00f-wiki",
+      "stars": "https://img.shields.io/github/stars/me0w00f/me0w00f-wiki?style=flat&logo=github&label=stars",
+      "tags": ["Markdown"],
+      "group": "Collaborations"
+    }
+  ],
+  "skills": {
+    "Languages & Markup": [
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "HTML5",
+      "CSS3",
+      "C",
+      "Bash",
+      "PowerShell",
+      "Markdown",
+      "LaTeX",
+      "YAML"
+    ],
+    "Frontend": ["Vue.js", "TailwindCSS", "Vite", "Electron", "Axios"],
+    "Backend & Databases": [
+      "Node.js",
+      "FastAPI",
+      "SQLAlchemy",
+      "PostgreSQL",
+      "MySQL",
+      "MariaDB",
+      "SQLite"
+    ],
+    "Data Science & AI": [
+      "Pandas",
+      "NumPy",
+      "TensorFlow",
+      "PyTorch",
+      "Streamlit"
+    ],
+    "DevOps & Tooling": [
+      "Docker",
+      "Git",
+      "GitHub",
+      "GitHub Actions",
+      "Jenkins",
+      "OpenStack",
+      "Portainer",
+      "NPM",
+      "Yarn"
+    ],
+    "Platforms & OS": [
+      "Arch Linux",
+      "NixOS",
+      "Ubuntu",
+      "Windows",
+      "Android",
+      "Apple",
+      "Google Cloud",
+      "Cloudflare",
+      "Supabase"
+    ],
+    "Software": ["VSCode", "Vim", "Chrome"]
+  },
+  "mobile": ["Redmi K50 Ultra", "iPhone XR", "Redmi Pad SE", "Redmi Band 2"],
+  "computers": {
+    "Gaming Laptop": ["i5-11400H", "RTX 3050 Mobile", "32GB RAM"],
+    "All In Boom": ["Xeon E3-1230 v2", "GTX 750 Ti", "20GB RAM"],
+    "Mac mini": ["Apple M4", "16GB RAM", "256GB SSD"],
+    "Secondary Desktop": ["Ryzen 5 1400", "Radeon RX 580", "8GB RAM"]
+  },
+  "stats": [
+    {
+      "src": "https://github-trophy.vercel.app/?username=weepingdogel&theme=dracula&no-frame=true&no-bg=true&margin-w=4",
+      "alt": "GitHub Trophies"
+    },
+    {
+      "src": "https://github-readme-streak-stats.herokuapp.com?user=WeepingDogel&theme=dracula&hide_border=true&background=282A36",
+      "alt": "GitHub Streak Stats"
+    },
+    {
+      "src": "https://github-readme-stats-ten.vercel.app/api?username=weepingdogel&show_icons=true&theme=dracula&hide_border=true&title_color=9575CD&icon_color=7986CB&text_color=BDBDBD&bg_color=282A36",
+      "alt": "GitHub Stats"
+    },
+    {
+      "src": "https://github-readme-stats-six.vercel.app/api/top-langs/?username=weepingdogel&layout=compact&theme=dracula&hide_border=true&title_color=9575CD&text_color=BDBDBD&bg_color=282A36",
+      "alt": "Top Languages"
+    }
+  ]
+}

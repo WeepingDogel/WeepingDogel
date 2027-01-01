@@ -1,0 +1,27 @@
+{
+  "name": "weepingdogel-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "crypto-js": "^4.2.0",
+    "daisyui": "^5.8.3",
+    "gsap": "^3.15.1",
+    "lucide-vue-next": "^1.0.0",
+    "nuxt": "^4.7.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.49",
+    "vue-router": "^5.7.7"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  }
+}
