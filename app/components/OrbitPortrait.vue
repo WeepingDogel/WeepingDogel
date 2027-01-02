@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const frame = ref<HTMLElement>();
-const paused = ref(false),
-  visible = ref(false);
+const paused = defineModel<boolean>("paused", { required: true });
+const visible = ref(false);
 let dispose: () => void;
 onMounted(() => {
   const el = frame.value!;
@@ -28,9 +28,10 @@ onMounted(() => {
 });
 onBeforeUnmount(() => dispose?.());
 function toggle() {
-  paused.value = !paused.value;
+  const next = !paused.value;
+  paused.value = next;
   try {
-    localStorage.setItem("pause-orbit", paused.value ? "1" : "0");
+    localStorage.setItem("pause-orbit", next ? "1" : "0");
   } catch {}
 }
 </script>
@@ -112,8 +113,8 @@ function toggle() {
     </div>
     <button
       class="orbit-control btn btn-circle btn-ghost btn-sm"
-      :aria-label="paused ? 'Play avatar motion' : 'Pause avatar motion'"
-      :title="paused ? 'Play avatar motion' : 'Pause avatar motion'"
+      :aria-label="paused ? 'Play hero motion' : 'Pause hero motion'"
+      :title="paused ? 'Play hero motion' : 'Pause hero motion'"
       @click="toggle"
     >
       <svg

@@ -90,6 +90,7 @@ const icons = [
 ];
 const group = ref("Personal");
 const home = ref<HTMLElement>();
+const paused = ref(false);
 const section = useState("profile-section", () => "");
 let spy: IntersectionObserver | undefined;
 function observeSections() {
@@ -194,7 +195,7 @@ const failed = ref<string[]>([]);
         <div class="enter kicker">
           <i></i>INFP-T · Arch / NixOS · Full-Stack &amp; Ops
         </div>
-        <h1 class="enter">Weeping<span>Dogel</span></h1>
+        <ProfileName :paused="paused" />
         <p class="enter alias">狗子 · Goz</p>
         <p class="enter bio">{{ p.bio }}</p>
         <div class="enter flex flex-wrap items-center gap-3 mt-7">
@@ -227,7 +228,7 @@ const failed = ref<string[]>([]);
           >
         </div>
       </div>
-      <OrbitPortrait />
+      <OrbitPortrait v-model:paused="paused" />
     </section>
     <section id="projects" class="block-section">
       <div class="flex items-center flex-wrap justify-between gap-5 mb-7">

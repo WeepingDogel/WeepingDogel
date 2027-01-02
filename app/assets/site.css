@@ -126,7 +126,6 @@ header nav .router-link-active:not([href^="/#"]) {
   letter-spacing: -0.062em;
   margin: 15px 0 6px -0.045em;
 }
-.mast h1 span,
 .alias {
   color: var(--color-primary);
 }
