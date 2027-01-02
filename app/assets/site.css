@@ -64,10 +64,9 @@
 }
 header {
   position: sticky;
-  top: 0;
+  top: -8px;
   z-index: 20;
-  background: color-mix(in srgb, var(--color-base-100) 90%, transparent);
-  backdrop-filter: blur(16px);
+  background: var(--color-base-100);
   border-bottom: 1px solid var(--line);
 }
 .brand {
@@ -167,26 +166,6 @@ header nav .router-link-active:not([href^="/#"]) {
   width: 95%;
   justify-self: end;
   color: var(--color-primary);
-}
-.portrait:before {
-  content: "";
-  position: absolute;
-  inset: -9% -7%;
-  background:
-    radial-gradient(currentColor 1px, transparent 1.4px) center/23px 23px,
-    radial-gradient(closest-side, currentColor, transparent);
-  mask-image: radial-gradient(ellipse, black 38%, transparent 71%);
-  opacity: 0.31;
-}
-.orbit {
-  position: absolute;
-  width: 100%;
-}
-.portrait img {
-  width: 68%;
-  border-radius: 50%;
-  position: relative;
-  box-shadow: 0 20px 65px #27174433;
 }
 .block-section {
   padding: 48px 0 64px;
@@ -443,5 +422,73 @@ header nav .router-link-active:not([href^="/#"]) {
   }
   .repo:hover {
     translate: none;
+  }
+}
+/* Use the native scroll clock; no ticking JS while the document is still. */
+.read-progress {
+  position: fixed;
+  z-index: 21;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-primary),
+    var(--color-secondary)
+  );
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+#navigation a.current {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 2px;
+}
+@keyframes reading {
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    animation: reading linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+  @supports (animation-timeline: view()) {
+    .mast {
+      view-timeline-name: --hero;
+    }
+    .mast .portrait:not(.still) .depth,
+    .mast .portrait:not(.still) .orbit-hover,
+    .mast .copy {
+      animation: recede linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 90%;
+    }
+    .mast .portrait:not(.still) .orbit-hover {
+      animation-name: drift;
+    }
+    .mast .copy {
+      animation-name: copy-rise;
+    }
+  }
+}
+@keyframes recede {
+  to {
+    translate: 0 48px;
+    scale: 0.93;
+  }
+}
+@keyframes drift {
+  to {
+    rotate: 24deg;
+  }
+}
+@keyframes copy-rise {
+  to {
+    translate: 0 -20px;
   }
 }

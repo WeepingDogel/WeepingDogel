@@ -90,53 +90,101 @@ const icons = [
 ];
 const group = ref("Personal");
 const home = ref<HTMLElement>();
+const section = useState("profile-section", () => "");
+let spy: IntersectionObserver | undefined;
+function observeSections() {
+  spy?.disconnect();
+  if (!home.value) return;
+  // Track a narrow reading line below the sticky header, including on short screens.
+  const line = Math.max(82, Math.round(innerHeight * 0.23));
+  spy = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries)
+        if (e.isIntersecting) section.value = "/#" + e.target.id;
+    },
+    {
+      rootMargin: `-${line}px 0px -${Math.max(0, innerHeight - line - 2)}px 0px`,
+    },
+  );
+  home.value
+    .querySelectorAll(":scope > section")
+    .forEach((s) => spy!.observe(s));
+}
 let motion: { revert: () => void } | undefined;
 onMounted(async () => {
-  const { gsap } = await import("gsap");
-  if (!home.value) return;
-  motion = gsap.matchMedia().add(
-    "(prefers-reduced-motion: no-preference)",
-    () => {
-      gsap.from(".orbit", {
-        rotation: -19,
-        scale: 0.88,
-        duration: 1.1,
-        ease: "power3.out",
-        clearProps: "transform",
-      });
-      gsap.from(".enter", {
-        y: 14,
-        opacity: 0.65,
-        duration: 0.55,
-        stagger: 0.065,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      });
-      const stop = watch(
-        group,
-        (_, __, onCleanup) => {
-          const cards = Array.from(
-            home.value?.querySelectorAll<HTMLElement>(".repo") ?? [],
-          ).filter((card) => !card.hidden && card.offsetWidth);
-          if (!cards?.length) return;
-          const tween = gsap.from(cards, {
-            y: 12,
-            opacity: 0.45,
-            duration: 0.33,
-            stagger: 0.045,
-            overwrite: true,
-            clearProps: "transform,opacity",
+  observeSections();
+  window.addEventListener("resize", observeSections, { passive: true });
+  const [{ gsap }, { attachDepth, revealSections }] = await Promise.all([
+    import("gsap"),
+    import("~/lib/homeMotion"),
+  ]);
+  const root = home.value;
+  if (!root) return;
+  gsap.config({ autoSleep: 12 });
+  const portrait = root.querySelector<HTMLElement>(".portrait")!;
+  motion = gsap
+    .matchMedia()
+    .add(
+      "(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) and (min-width:761px)",
+      () => attachDepth(portrait, gsap),
+      root,
+    )
+    .add(
+      "(prefers-reduced-motion: no-preference)",
+      () => {
+        const disconnect = revealSections(root);
+        if (
+          !portrait.classList.contains("still") &&
+          portrait.getBoundingClientRect().bottom > 72
+        )
+          gsap.from(".orbit-hover", {
+            rotation: -19,
+            scale: 0.88,
+            duration: 1.1,
+            ease: "power3.out",
+            clearProps: "transform",
           });
-          onCleanup(() => tween.revert());
-        },
-        { flush: "post" },
-      );
-      return () => stop();
-    },
-    home.value,
-  );
+        gsap.from(".enter", {
+          y: 14,
+          opacity: 0.65,
+          duration: 0.55,
+          stagger: 0.065,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+        const stop = watch(
+          group,
+          (_, __, onCleanup) => {
+            const cards = Array.from(
+              home.value?.querySelectorAll<HTMLElement>(".repo") ?? [],
+            ).filter((card) => !card.hidden && card.offsetWidth);
+            if (!cards?.length) return;
+            const tween = gsap.from(cards, {
+              y: 12,
+              opacity: 0.45,
+              duration: 0.33,
+              stagger: 0.045,
+              overwrite: true,
+              clearProps: "transform,opacity",
+            });
+            onCleanup(() => tween.revert());
+          },
+          { flush: "post" },
+        );
+        return () => {
+          stop();
+          disconnect();
+        };
+      },
+      home.value,
+    );
 });
-onBeforeUnmount(() => motion?.revert());
+onBeforeUnmount(() => {
+  spy?.disconnect();
+  window.removeEventListener("resize", observeSections);
+  section.value = "";
+  motion?.revert();
+});
 const failed = ref<string[]>([]);
 </script>
 <template>
@@ -179,56 +227,7 @@ const failed = ref<string[]>([]);
           >
         </div>
       </div>
-      <div class="portrait">
-        <svg class="orbit" viewBox="0 0 440 440" fill="none" aria-hidden="true">
-          <g stroke="currentColor">
-            <circle
-              cx="220"
-              cy="220"
-              r="180"
-              opacity=".48"
-              stroke-dasharray="2 6"
-            />
-            <circle cx="220" cy="220" r="162" opacity=".3" />
-            <ellipse
-              cx="220"
-              cy="220"
-              rx="217"
-              ry="109"
-              transform="rotate(-34 220 220)"
-              opacity=".6"
-            />
-            <path
-              d="M38 166 76 101 148 62M337 380 381 345 410 281"
-              opacity=".35"
-            />
-          </g>
-          <g fill="currentColor">
-            <circle cx="76" cy="101" r="4" />
-            <circle cx="148" cy="62" r="3" />
-            <circle cx="381" cy="345" r="4" />
-            <circle cx="337" cy="380" r="2" />
-            <path
-              id="spark"
-              d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14"
-              transform="translate(370 81)"
-            />
-            <use href="#spark" x="-307" y="275" />
-            <use href="#spark" x="40" y="200" />
-          </g>
-          <g fill="var(--color-secondary)">
-            <circle cx="38" cy="166" r="5" />
-            <circle cx="93" cy="375" r="5" />
-            <circle cx="318" cy="42" r="3" />
-          </g></svg
-        ><img
-          src="/avatar.webp"
-          width="736"
-          height="736"
-          alt="WeepingDogel Gravatar"
-          fetchpriority="high"
-        />
-      </div>
+      <OrbitPortrait />
     </section>
     <section id="projects" class="block-section">
       <div class="flex items-center flex-wrap justify-between gap-5 mb-7">

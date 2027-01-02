@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  PawPrint,
-  ArrowUp,
-  Palette,
-  Menu,
-  X,
-  ArrowUpRight,
-} from "@lucide/vue";
+import { PawPrint, ArrowUp, Palette, Menu, X, ArrowUpRight } from "@lucide/vue";
 import themes from "~/data/themes.json";
 const theme = ref(""),
   open = ref(false),
@@ -21,12 +14,21 @@ const links = {
   Tools: "/tools/",
   Donate: "/donate/",
 };
+const section = useState("profile-section", () => "");
+const bar = ref<HTMLElement>();
+const fallbackProgress = ref(false);
 function scroll() {
-  up.value = window.scrollY > 400;
+  const y = window.scrollY;
+  up.value = y > 400;
+  if (fallbackProgress.value && bar.value) {
+    const range = document.documentElement.scrollHeight - innerHeight;
+    bar.value.style.transform = `scaleX(${range ? Math.max(0, Math.min(1, y / range)) : 0})`;
+  }
 }
 onMounted(() => {
   year.value = new Date().getFullYear();
   theme.value = document.documentElement.dataset.theme || "";
+  fallbackProgress.value = !CSS.supports("animation-timeline:scroll()");
   scroll();
   window.addEventListener("scroll", scroll, { passive: true });
 });
@@ -43,6 +45,12 @@ function change() {
 </script>
 <template>
   <div id="top" @keydown.esc="open = false">
+    <div
+      v-if="route.path === '/'"
+      ref="bar"
+      class="read-progress"
+      aria-hidden="true"
+    ></div>
     <header>
       <div class="wrap flex items-center justify-between gap-3 h-18">
         <NuxtLink
@@ -61,6 +69,8 @@ function change() {
             v-for="(url, name) of links"
             :key="name"
             :to="url"
+            :class="{ current: section === url }"
+            :aria-current="section === url ? 'location' : undefined"
             @click="open = false"
             >{{ name }}</NuxtLink
           ><a
